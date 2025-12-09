@@ -5,41 +5,88 @@ import { useState, useRef, useEffect } from 'react'
 type Message = {
   role: 'user' | 'ai'
   content: string
+  timestamp?: string
 }
 
+const API_URL = 'http://localhost:5000/api'
+
 export default function Home() {
-  const [messages, setMessages] = useState<Message[]>([
-    { role: 'ai', content: 'Hello! How can I help you today?' }
-  ])
+  const [messages, setMessages] = useState<Message[]>([])
   const [input, setInput] = useState('')
   const [status, setStatus] = useState('')
   const [isLoading, setIsLoading] = useState(false)
   const messagesEndRef = useRef<HTMLDivElement>(null)
+
+  // Load chat history on mount
+  useEffect(() => {
+    loadChatHistory()
+  }, [])
 
   // Auto-scroll to bottom when new messages arrive
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [messages])
 
+  const loadChatHistory = async () => {
+    try {
+      const response = await fetch(`${API_URL}/history`)
+      const data = await response.json()
+      
+      if (data.success) {
+        setMessages(data.data)
+      }
+    } catch (error) {
+      console.error('Failed to load chat history:', error)
+      // Show welcome message if no history
+      setMessages([{ role: 'ai', content: 'Hello! How can I help you today?' }])
+    }
+  }
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     
     if (!input.trim() || isLoading) return
 
-    // Add user message
+    // Add user message optimistically
     const userMessage = input.trim()
-    setMessages(prev => [...prev, { role: 'user', content: userMessage }])
+    const tempUserMsg: Message = { role: 'user', content: userMessage }
+    setMessages(prev => [...prev, tempUserMsg])
     setInput('')
     setIsLoading(true)
     setStatus('AI is thinking...')
 
-    // Simulate AI response (replace with actual API call later)
-    setTimeout(() => {
-      const aiResponse = `You said: "${userMessage}". This is a demo response!`
-      setMessages(prev => [...prev, { role: 'ai', content: aiResponse }])
+    try {
+      // Call backend API
+      const response = await fetch(`${API_URL}/chat`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ message: userMessage }),
+      })
+
+      const data = await response.json()
+
+      if (data.success) {
+        // Replace user message with saved one and add AI response
+        setMessages(prev => [
+          ...prev.slice(0, -1),
+          data.data.userMessage,
+          data.data.aiMessage
+        ])
+        setStatus('')
+      } else {
+        throw new Error(data.error || 'Failed to get response')
+      }
+    } catch (error) {
+      console.error('Chat error:', error)
+      setStatus('Error: Failed to get AI response. Make sure backend is running.')
+      // Remove the optimistic user message on error
+      setMessages(prev => prev.slice(0, -1))
+      setInput(userMessage) // Restore input
+    } finally {
       setIsLoading(false)
-      setStatus('')
-    }, 1500)
+    }
   }
 
   return (
