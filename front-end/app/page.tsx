@@ -37,8 +37,8 @@ export default function Home() {
       }
     } catch (error) {
       console.error('Failed to load chat history:', error)
-      // Show welcome message if no history
-      setMessages([{ role: 'ai', content: 'Hello! How can I help you today?' }])
+      setStatus('Failed to load chat history')
+      setTimeout(() => setStatus(''), 3000)
     }
   }
 
@@ -89,6 +89,34 @@ export default function Home() {
     }
   }
 
+  const handleClearChat = async () => {
+    if (!confirm('Are you sure you want to clear all chat history?')) {
+      return
+    }
+
+    try {
+      setStatus('Clearing chat history...')
+      
+      const response = await fetch(`${API_URL}/history`, {
+        method: 'DELETE',
+      })
+
+      const data = await response.json()
+
+      if (data.success) {
+        setMessages([{ role: 'ai', content: 'Hello! How can I help you today?' }])
+        setStatus('Chat history cleared successfully')
+        setTimeout(() => setStatus(''), 2000)
+      } else {
+        throw new Error(data.error || 'Failed to clear history')
+      }
+    } catch (error) {
+      console.error('Clear history error:', error)
+      setStatus('Error: Failed to clear chat history')
+      setTimeout(() => setStatus(''), 3000)
+    }
+  }
+
   return (
     <div className="flex min-h-screen flex-col bg-gray-100 dark:bg-gray-900">
       {/* Header */}
@@ -126,6 +154,20 @@ export default function Home() {
 
       {/* Input Area - Fixed to bottom */}
       <footer className="sticky bottom-0 border-t border-gray-300 bg-white dark:border-gray-700 dark:bg-gray-800">
+        {/* Loading indicator */}
+        {isLoading && (
+          <div className="mx-auto max-w-3xl px-4 py-2">
+            <div className="flex items-center justify-center gap-2 text-sm text-gray-600 dark:text-gray-400">
+              <div className="flex gap-1">
+                <div className="h-2 w-2 animate-bounce rounded-full bg-blue-500 [animation-delay:-0.3s]"></div>
+                <div className="h-2 w-2 animate-bounce rounded-full bg-blue-500 [animation-delay:-0.15s]"></div>
+                <div className="h-2 w-2 animate-bounce rounded-full bg-blue-500"></div>
+              </div>
+              <span>AI is thinking...</span>
+            </div>
+          </div>
+        )}
+        
         <form onSubmit={handleSubmit} className="mx-auto max-w-3xl px-4 py-4">
           <div className="flex gap-2">
             <input
@@ -143,15 +185,16 @@ export default function Home() {
             >
               Send
             </button>
+            <button
+              type="button"
+              onClick={handleClearChat}
+              disabled={isLoading || messages.length <= 1}
+              className="rounded-lg bg-red-500 px-6 py-3 font-semibold text-white transition-colors hover:bg-red-600 disabled:cursor-not-allowed disabled:bg-gray-400 dark:bg-red-600 dark:hover:bg-red-700"
+            >
+              Clear
+            </button>
           </div>
         </form>
-
-        {/* Status Bar */}
-        {status && (
-          <div className="border-t border-gray-200 bg-gray-50 px-4 py-2 text-center text-sm text-gray-600 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-400">
-            Status: {status}
-          </div>
-        )}
       </footer>
     </div>
   )

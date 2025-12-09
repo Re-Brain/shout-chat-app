@@ -67,9 +67,20 @@ exports.getChatHistory = async (req, res) => {
   try {
     const sessionId = 'default-session';  // Single session for now
 
-    const messages = await Message.find({ sessionId })
+    let messages = await Message.find({ sessionId })
       .sort({ timestamp: 1 })
       .select('role content timestamp');
+
+    // If no messages exist, create welcome message
+    if (messages.length === 0) {
+      const welcomeMessage = new Message({
+        sessionId,
+        role: 'ai',
+        content: 'Hello! How can I help you today?'
+      });
+      await welcomeMessage.save();
+      messages = [welcomeMessage];
+    }
 
     res.status(200).json({
       success: true,
@@ -89,6 +100,14 @@ exports.clearHistory = async (req, res) => {
     const sessionId = 'default-session';  // Single session for now
 
     await Message.deleteMany({ sessionId });
+
+    // Create welcome message after clearing
+    const welcomeMessage = new Message({
+      sessionId,
+      role: 'ai',
+      content: 'Hello! How can I help you today?'
+    });
+    await welcomeMessage.save();
 
     res.status(200).json({
       success: true,

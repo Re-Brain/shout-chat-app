@@ -43,7 +43,17 @@ class OllamaService {
       };
     } catch (error) {
       console.error('Ollama service error:', error);
-      throw new Error('Failed to generate AI response');
+      
+      // Handle specific error cases
+      if (error.message && error.message.includes('system memory')) {
+        throw new Error('Insufficient RAM for this model. Please use a smaller model like qwen:0.5b or tinyllama.');
+      }
+      
+      if (error.message && error.message.includes('model')) {
+        throw new Error(`Model '${this.model}' not found. Please run: ollama pull ${this.model}`);
+      }
+      
+      throw new Error('Failed to generate AI response. Make sure Ollama is running.');
     }
   }
 
