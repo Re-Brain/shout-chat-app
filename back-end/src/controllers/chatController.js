@@ -1,67 +1,17 @@
 const Message = require('../models/Message');
-const Session = require('../models/Session');
 const ollamaService = require('../services/ollamaService');
-const { v4: uuidv4 } = require('uuid');
-
-// Create or get a session
-exports.createSession = async (req, res) => {
-  try {
-    const sessionId = uuidv4();
-    const session = new Session({
-      sessionId,
-      title: req.body.title || 'New Chat'
-    });
-    
-    await session.save();
-    
-    res.status(201).json({
-      success: true,
-      data: session
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      error: error.message
-    });
-  }
-};
-
-// Get all sessions
-exports.getSessions = async (req, res) => {
-  try {
-    const sessions = await Session.find({ isActive: true })
-      .sort({ updatedAt: -1 });
-    
-    res.status(200).json({
-      success: true,
-      data: sessions
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      error: error.message
-    });
-  }
-};
 
 // Send a message and get AI response
 exports.sendMessage = async (req, res) => {
   try {
-    const { sessionId, message } = req.body;
+    const { message } = req.body;
+    const sessionId = 'default-session';  // Single session for now
 
-    if (!sessionId || !message) {
+    if (!message) {
       return res.status(400).json({
         success: false,
-        error: 'SessionId and message are required'
+        error: 'Message is required'
       });
-    }
-
-    // Check if session exists
-    let session = await Session.findOne({ sessionId });
-    if (!session) {
-      // Create new session if it doesn't exist
-      session = new Session({ sessionId });
-      await session.save();
     }
 
     // Save user message
@@ -96,10 +46,6 @@ exports.sendMessage = async (req, res) => {
     });
     await aiMessage.save();
 
-    // Update session's updatedAt
-    session.updatedAt = Date.now();
-    await session.save();
-
     res.status(200).json({
       success: true,
       data: {
@@ -116,10 +62,10 @@ exports.sendMessage = async (req, res) => {
   }
 };
 
-// Get chat history for a session
+// Get chat history
 exports.getChatHistory = async (req, res) => {
   try {
-    const { sessionId } = req.params;
+    const sessionId = 'default-session';  // Single session for now
 
     const messages = await Message.find({ sessionId })
       .sort({ timestamp: 1 })
@@ -137,33 +83,10 @@ exports.getChatHistory = async (req, res) => {
   }
 };
 
-// Delete a session
-exports.deleteSession = async (req, res) => {
-  try {
-    const { sessionId } = req.params;
-
-    // Soft delete - mark as inactive
-    await Session.findOneAndUpdate(
-      { sessionId },
-      { isActive: false }
-    );
-
-    res.status(200).json({
-      success: true,
-      message: 'Session deleted successfully'
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      error: error.message
-    });
-  }
-};
-
-// Clear chat history for a session
+// Clear chat history
 exports.clearHistory = async (req, res) => {
   try {
-    const { sessionId } = req.params;
+    const sessionId = 'default-session';  // Single session for now
 
     await Message.deleteMany({ sessionId });
 

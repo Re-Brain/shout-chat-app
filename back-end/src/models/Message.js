@@ -3,9 +3,9 @@ const mongoose = require('mongoose');
 const MessageSchema = new mongoose.Schema({
   sessionId: {
     type: String,
-    required: true,
+    required: false,  // Optional for now, required when sessions are implemented
     index: true,
-    ref: 'Session'
+    default: 'default-session'  // Default session for single-session mode
   },
   role: {
     type: String,
