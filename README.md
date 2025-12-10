@@ -355,20 +355,6 @@ If port 3000 or 5000 is in use:
 - Frontend: Next.js will prompt to use alternative port
 - Backend: Change `PORT` in `.env`
 
-## 🔮 Future Enhancements
-
-- [ ] Multi-session support (UI + Session model)
-- [ ] User authentication
-- [ ] Export chat history
-- [ ] Markdown rendering for AI responses
-- [ ] Message timestamps in UI
-- [ ] File upload support
-- [ ] Voice input
-- [ ] Message editing/deletion
-- [ ] Search through chat history
-- [ ] Typing indicators
-- [ ] Message reactions
-
 ## 📝 Development Notes
 
 ### Why qwen:0.5b?

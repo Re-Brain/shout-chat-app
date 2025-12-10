@@ -14,9 +14,10 @@ export default function Home() {
   const [messages, setMessages] = useState<Message[]>([])
   const [input, setInput] = useState('')
   const [status, setStatus] = useState('')
-  const [isLoading, setIsLoading] = useState(false)
   const [showClearModal, setShowClearModal] = useState(false)
   const messagesEndRef = useRef<HTMLDivElement>(null)
+
+  const isLoading = status === 'AI is thinking...'
 
   // Load chat history on mount
   useEffect(() => {
@@ -39,7 +40,7 @@ export default function Home() {
     } catch (error) {
       console.error('Failed to load chat history:', error)
       setStatus('Failed to load chat history')
-      setTimeout(() => setStatus(''), 3000)
+      setTimeout(() => setStatus(''), 5000)
     }
   }
 
@@ -53,7 +54,6 @@ export default function Home() {
     const tempUserMsg: Message = { role: 'user', content: userMessage }
     setMessages(prev => [...prev, tempUserMsg])
     setInput('')
-    setIsLoading(true)
     setStatus('AI is thinking...')
 
     try {
@@ -85,8 +85,6 @@ export default function Home() {
       // Remove the optimistic user message on error
       setMessages(prev => prev.slice(0, -1))
       setInput(userMessage) // Restore input
-    } finally {
-      setIsLoading(false)
     }
   }
 
@@ -105,14 +103,14 @@ export default function Home() {
       if (data.success) {
         setMessages([{ role: 'ai', content: 'Hello! How can I help you today?' }])
         setStatus('Chat history cleared successfully')
-        setTimeout(() => setStatus(''), 2000)
+        setTimeout(() => setStatus(''), 5000)
       } else {
         throw new Error(data.error || 'Failed to clear history')
       }
     } catch (error) {
       console.error('Clear history error:', error)
       setStatus('Error: Failed to clear chat history')
-      setTimeout(() => setStatus(''), 3000)
+      setTimeout(() => setStatus(''), 5000)
     }
   }
 
@@ -181,17 +179,27 @@ export default function Home() {
 
       {/* Input Area - Fixed to bottom */}
       <footer className="sticky bottom-0 border-t border-gray-300 bg-white dark:border-gray-700 dark:bg-gray-800">
-        {/* Loading indicator */}
-        {isLoading && (
-          <div className="mx-auto max-w-3xl px-4 py-2">
-            <div className="flex items-center justify-center gap-2 text-sm text-gray-600 dark:text-gray-400">
-              <div className="flex gap-1">
-                <div className="h-2 w-2 animate-bounce rounded-full bg-blue-500 [animation-delay:-0.3s]"></div>
-                <div className="h-2 w-2 animate-bounce rounded-full bg-blue-500 [animation-delay:-0.15s]"></div>
-                <div className="h-2 w-2 animate-bounce rounded-full bg-blue-500"></div>
+        {/* Status Messages */}
+        {status && (
+          <div className="mx-auto max-w-3xl px-4 pt-2">
+            {status === 'AI is thinking...' ? (
+              <div className="flex items-center justify-center gap-2 text-sm text-gray-600 dark:text-gray-400">
+                <div className="flex gap-1">
+                  <div className="h-2 w-2 animate-bounce rounded-full bg-blue-500 [animation-delay:-0.3s]"></div>
+                  <div className="h-2 w-2 animate-bounce rounded-full bg-blue-500 [animation-delay:-0.15s]"></div>
+                  <div className="h-2 w-2 animate-bounce rounded-full bg-blue-500"></div>
+                </div>
+                <span>AI is thinking...</span>
               </div>
-              <span>AI is thinking...</span>
-            </div>
+            ) : (
+              <div className={`rounded-lg px-4 py-2 text-sm text-center ${
+                status.includes('Error') || status.includes('Failed')
+                  ? 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200'
+                  : 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200'
+              }`}>
+                {status}
+              </div>
+            )}
           </div>
         )}
         
