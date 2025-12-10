@@ -15,6 +15,7 @@ export default function Home() {
   const [input, setInput] = useState('')
   const [status, setStatus] = useState('')
   const [isLoading, setIsLoading] = useState(false)
+  const [showClearModal, setShowClearModal] = useState(false)
   const messagesEndRef = useRef<HTMLDivElement>(null)
 
   // Load chat history on mount
@@ -90,9 +91,7 @@ export default function Home() {
   }
 
   const handleClearChat = async () => {
-    if (!confirm('Are you sure you want to clear all chat history?')) {
-      return
-    }
+    setShowClearModal(false)
 
     try {
       setStatus('Clearing chat history...')
@@ -119,6 +118,34 @@ export default function Home() {
 
   return (
     <div className="flex min-h-screen flex-col bg-gray-100 dark:bg-gray-900">
+      {/* Custom Clear Confirmation Modal */}
+      {showClearModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
+          <div className="mx-4 w-full max-w-md rounded-lg bg-white p-6 shadow-xl dark:bg-gray-800">
+            <h2 className="mb-4 text-xl font-bold text-gray-900 dark:text-white">
+              Clear Chat History
+            </h2>
+            <p className="mb-6 text-gray-700 dark:text-gray-300">
+              Are you sure you want to clear all chat history? This action cannot be undone.
+            </p>
+            <div className="flex gap-3 justify-end">
+              <button
+                onClick={() => setShowClearModal(false)}
+                className="rounded-lg bg-gray-300 px-4 py-2 font-semibold text-gray-700 transition-colors hover:bg-gray-400 dark:bg-gray-600 dark:text-gray-200 dark:hover:bg-gray-500"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleClearChat}
+                className="rounded-lg bg-red-500 px-4 py-2 font-semibold text-white transition-colors hover:bg-red-600 dark:bg-red-600 dark:hover:bg-red-700"
+              >
+                Clear All
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Header */}
       <header className="border-b border-gray-300 bg-white px-6 py-4 dark:border-gray-700 dark:bg-gray-800">
         <h1 className="text-center text-2xl font-bold text-gray-800 dark:text-white">
@@ -187,7 +214,7 @@ export default function Home() {
             </button>
             <button
               type="button"
-              onClick={handleClearChat}
+              onClick={() => setShowClearModal(true)}
               disabled={isLoading || messages.length <= 1}
               className="rounded-lg bg-red-500 px-6 py-3 font-semibold text-white transition-colors hover:bg-red-600 disabled:cursor-not-allowed disabled:bg-gray-400 dark:bg-red-600 dark:hover:bg-red-700"
             >

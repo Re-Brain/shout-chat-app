@@ -16,7 +16,7 @@ const MessageSchema = new mongoose.Schema({
     type: String,
     required: true
   },
-  timestamp: {
+  createdAt: {
     type: Date,
     default: Date.now
   },
@@ -27,7 +27,7 @@ const MessageSchema = new mongoose.Schema({
   }
 });
 
-// Index for efficient querying by session and timestamp
-MessageSchema.index({ sessionId: 1, timestamp: 1 });
+// Index for efficient querying by session and createdAt
+MessageSchema.index({ sessionId: 1, createdAt: 1 });
 
 module.exports = mongoose.model('Message', MessageSchema);

@@ -24,7 +24,7 @@ exports.sendMessage = async (req, res) => {
 
     // Get conversation history (last 10 messages for context)
     const history = await Message.find({ sessionId })
-      .sort({ timestamp: -1 })
+      .sort({ createdAt: -1 })
       .limit(10)
       .select('role content');
 
@@ -68,8 +68,8 @@ exports.getChatHistory = async (req, res) => {
     const sessionId = 'default-session';  // Single session for now
 
     let messages = await Message.find({ sessionId })
-      .sort({ timestamp: 1 })
-      .select('role content timestamp');
+      .sort({ createdAt: 1 })
+      .select('role content createdAt');
 
     // If no messages exist, create welcome message
     if (messages.length === 0) {
