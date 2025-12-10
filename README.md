@@ -7,11 +7,13 @@ A real-time chat application powered by local AI (Ollama) with persistent messag
 - ✅ Real-time chat interface with AI responses
 - ✅ Persistent conversation history in MongoDB
 - ✅ Auto-scroll to newest messages
-- ✅ Clear chat functionality with confirmation
+- ✅ Clear chat functionality with custom modal confirmation
 - ✅ Loading indicator during AI processing
+- ✅ Status messages for user feedback (errors and success)
 - ✅ Responsive UI with dark mode support
-- ✅ Welcome message on empty chat history
+- ✅ Welcome message automatically stored in database when empty
 - ✅ Session-ready database schema for future multi-session support
+- ✅ Optimized state management (merged loading and status states)
 
 ## 🛠 Tech Stack
 
@@ -185,7 +187,7 @@ Retrieve chat history
     {
       "role": "ai",
       "content": "Hello! How can I help you today?",
-      "timestamp": "2025-12-09T..."
+      "createdAt": "2025-12-09T..."
     }
   ]
 }
@@ -234,7 +236,7 @@ Health check endpoint
     required: true,
     maxlength: 500
   },
-  timestamp: {
+  createdAt: {
     type: Date,
     default: Date.now,
     index: true
@@ -248,7 +250,7 @@ Health check endpoint
 ```
 
 **Indexes:**
-- `sessionId` + `timestamp` for efficient history retrieval
+- `sessionId` + `createdAt` for efficient history retrieval
 - Ready to support multiple chat sessions in the future
 
 ## ✨ Features Implemented
@@ -268,13 +270,17 @@ Health check endpoint
 
 ### Bonus Features ✅
 - [x] Auto-scroll to newest message
-- [x] Clear chat button with confirmation dialog
+- [x] Clear chat button with custom modal confirmation dialog
 - [x] Schema design supporting multiple sessions (sessionId field)
-- [x] Welcome message on empty chat
+- [x] Welcome message automatically created in database on empty chat
 - [x] 500 character input validation
 - [x] Enhanced error handling for RAM/model issues
 
 ### Additional Features ✨
+- [x] Custom modal popup for confirmation (replaces browser default)
+- [x] Status messages with color coding (red for errors, green for success)
+- [x] Merged state management (status handles both loading and messages)
+- [x] 5-second display duration for all status messages
 - [x] Dark mode support
 - [x] Responsive design
 - [x] Disabled states for buttons
@@ -294,12 +300,15 @@ Health check endpoint
    - Send button (disabled when empty or loading)
    - Clear button (disabled when loading or only welcome message)
    - Loading indicator: "AI is thinking..." with animated dots
+   - Status messages displayed above input (errors in red, success in green)
 
 3. **Interactions**
-   - Clear chat with confirmation dialog
+   - Custom modal confirmation dialog for clearing chat (centered on screen)
    - Visual feedback during loading
-   - Error messages displayed to user
+   - Error messages displayed prominently for 5 seconds
+   - Success messages displayed for 5 seconds
    - Input disabled during AI processing
+   - Optimistic UI updates (message appears immediately, then confirmed from backend)
 
 ## 🛡 Error Handling
 
