@@ -20,6 +20,7 @@ exports.sendMessage = async (req, res) => {
       role: 'user',
       content: message
     });
+    
     await userMessage.save();
 
     // Get conversation history (last 10 messages for context)

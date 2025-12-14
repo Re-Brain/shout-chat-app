@@ -101,7 +101,8 @@ export default function Home() {
       const data = await response.json()
 
       if (data.success) {
-        setMessages([{ role: 'ai', content: 'Hello! How can I help you today?' }])
+        // Reload from backend to stay in sync with database
+        await loadChatHistory()
         setStatus('Chat history cleared successfully')
         setTimeout(() => setStatus(''), 5000)
       } else {
